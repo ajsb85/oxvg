@@ -62,31 +62,70 @@ impl<'input, 'arena> Visitor<'input, 'arena> for RemoveText {
         _context: &mut oxvg_ast::visitor::Context<'input, 'arena, '_>,
     ) -> Result<(), Self::Error> {
         let qual_name = element.qual_name().unaliased();
-        
+
         let mut should_remove = matches!(
             qual_name,
-            ElementId::Text | ElementId::TSpan | ElementId::TRef | ElementId::TextPath | ElementId::AltGlyph | ElementId::Glyph | ElementId::GlyphRef
+            ElementId::Text
+                | ElementId::TSpan
+                | ElementId::TRef
+                | ElementId::TextPath
+                | ElementId::AltGlyph
+                | ElementId::Glyph
+                | ElementId::GlyphRef
         );
 
         if !should_remove && *qual_name == ElementId::Use {
             use oxvg_ast::get_attribute;
-            if let Some(href) = get_attribute!(element, Href) {
-                if href.starts_with("#glyph-") {
-                    should_remove = true;
-                }
-            }
-            if !should_remove {
-                if let Some(href) = get_attribute!(element, XLinkHref) {
-                    if href.starts_with("#glyph-") {
-                        should_remove = true;
-                    }
-                }
+            let is_glyph = get_attribute!(element, Href)
+                .map_or(false, |h| h.starts_with("#glyph-"))
+                || get_attribute!(element, XLinkHref)
+                    .map_or(false, |h| h.starts_with("#glyph-"));
+
+            if is_glyph {
+                should_remove = true;
             }
         }
 
         if should_remove {
             element.remove();
         }
+
+        Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use oxvg_ast::node::Ref;
+    use oxvg_ast::parse::roxmltree::parse;
+
+    #[test]
+    fn test_remove_text() -> Result<()> {
+        let svg = r##"<svg xmlns="http://www.w3.org/2000/svg">
+            <text>Remove me</text>
+            <path d="M0 0h10v10H0z"/>
+            <use href="#glyph-123"/>
+            <use xlink:href="#glyph-456" xmlns:xlink="http://www.w3.org/1999/xlink"/>
+            <use href="#other"/>
+        </svg>"##;
+
+        let result = parse(svg, |node: Ref, allocator| -> Result<String> {
+            let info = Info::new(allocator);
+            let remover = RemoveText(true);
+            if let Some(element) = Element::new(node) {
+                remover
+                    .start_with_info(&element, &info, None)
+                    .map_err(|e| anyhow::anyhow!(e))?;
+            }
+            Ok(node.serialize()?)
+        })??;
+
+        assert!(!result.contains("<text>"));
+        assert!(!result.contains("#glyph-123"));
+        assert!(!result.contains("#glyph-456"));
+        assert!(result.contains("path"));
+        assert!(result.contains("#other"));
 
         Ok(())
     }
