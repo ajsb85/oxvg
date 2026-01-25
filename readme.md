@@ -1,4 +1,9 @@
-# Oxidised Vector Graphics
+# Oxidised Vector Graphics (Fork with PDF2SVG Tool)
+
+> [!NOTE]
+> **This is a fork of the original [OXVG](https://github.com/noahbald/oxvg) project.**
+>
+> This fork introduces a new crate, **`oxvg_pdf2svg`**, which is a specialized tool for converting PDFs to high-quality, optimized SVGs. It leverages the performance of `oxvg`'s optimization pipeline to produce clean, minimal outputs suitable for technical diagrams and CAD workflows.
 
 [![release](https://img.shields.io/github/v/release/noahbald/oxvg)](https://github.com/noahbald/oxvg) [![npm](https://img.shields.io/npm/v/@oxvg/wasm)](https://www.npmjs.com/~oxvg) [![crate](https://img.shields.io/crates/v/oxvg)](https://crates.io/users/noahbald) [![discord](https://img.shields.io/discord/1385773366396325899)](https://discord.gg/9RudZ7kTGH) [![wiki](https://img.shields.io/badge/docs-home-green)](https://github.com/noahbald/oxvg/wiki)
 
@@ -9,6 +14,21 @@ Bindings for [node](https://www.npmjs.com/package/@oxvg/napi) and [wasm](https:/
 ## 🎯 Tools
 
 The following tools will be available in a CLI binary.
+
+### 📄 PDF to SVG Converter (`oxvg_pdf2svg`)
+
+A specialized tool added in this fork for converting PDF documents into optimized SVG files.
+
+**Key Features:**
+*   **Zero Transforms:** Can flatten the SVG structure, baking all transformations into path data. This is crucial for compatibility with plotters, laser cutters, and CAD software that struggle with SVG groups and transforms.
+*   **Robust Text Removal:** capable of stripping text even when the PDF renderer (Poppler/Cairo) has converted fonts into vector glyphs (`<use>` references), resulting in significantly smaller file sizes for schematics and diagrams.
+*   **Optimization:** Uses the `oxvg_optimiser` to minify the output.
+
+**Usage:**
+```bash
+# Convert, remove text, and flatten transforms (ideal for CAD/Schematics)
+cargo run -p oxvg_pdf2svg -- input.pdf output.svg --remove-text --no-reuse-paths
+```
 
 ### 🪶 Optimiser
 
@@ -37,6 +57,10 @@ A basic [linter](https://github.com/noahbald/oxvg/wiki/Linter) similar to svglin
 
 If you're a Rust developer wanting to work with SVGs in your project, we have a set of crates at your disposal.
 As of now though, we're quite unstable and certain crates may be updated, merged, or moved as we see fit.
+
+### [PDF2SVG](https://github.com/ajsb85/oxvg/tree/main/crates/oxvg_pdf2svg) (new)
+
+The underlying crate for the PDF conversion tool. It combines `poppler-rs` for parsing and `cairo-rs` for rendering with `oxvg`'s AST for post-processing.
 
 ### [Actions](https://github.com/noahbald/oxvg/tree/main/crates/oxvg_actions) (pre-alpha)
 
@@ -83,7 +107,7 @@ This project is currently in very early development and doesn't have any distrib
 You can run the project for yourself by doing the following
 
 ```sh
-git clone git@github.com:noahbald/oxvg.git
+git clone git@github.com:ajsb85/oxvg.git
 cd oxvg
 cargo build --package oxvg
 ./target/debug/oxvg.exe --help
