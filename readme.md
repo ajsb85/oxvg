@@ -20,14 +20,18 @@ The following tools will be available in a CLI binary.
 A specialized tool added in this fork for converting PDF documents into optimized SVG files.
 
 **Key Features:**
+*   **Batch Processing:** Automatically converts all `.pdf` files in a directory when a directory path is provided as input.
 *   **Zero Transforms:** Can flatten the SVG structure, baking all transformations into path data. This is crucial for compatibility with plotters, laser cutters, and CAD software that struggle with SVG groups and transforms.
-*   **Robust Text Removal:** capable of stripping text even when the PDF renderer (Poppler/Cairo) has converted fonts into vector glyphs (`<use>` references), resulting in significantly smaller file sizes for schematics and diagrams.
+*   **Robust Text Removal:** Capable of stripping text even when the PDF renderer (Poppler/Cairo) has converted fonts into vector glyphs (`<use>` references), resulting in significantly smaller file sizes for schematics and diagrams.
 *   **Optimization:** Uses the `oxvg_optimiser` to minify the output.
 
 **Usage:**
 ```bash
-# Convert, remove text, and flatten transforms (ideal for CAD/Schematics)
+# Convert a single file, remove text, and flatten transforms
 cargo run -p oxvg_pdf2svg -- input.pdf output.svg --remove-text --no-reuse-paths
+
+# Batch convert an entire directory
+cargo run -p oxvg_pdf2svg -- ./input_dir ./output_dir --remove-text
 ```
 
 ### 🪶 Optimiser

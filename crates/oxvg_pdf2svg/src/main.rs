@@ -20,13 +20,13 @@ use std::path::PathBuf;
 #[command(name = "pdf2svg_oxvg")]
 #[command(about = "PDF to SVG converter using Poppler, Cairo and optimized with oxvg", long_about = None)]
 struct Cli {
-    /// Input PDF file
+    /// Input PDF file or directory
     input: PathBuf,
 
-    /// Output SVG file
+    /// Output SVG file or directory
     output: PathBuf,
 
-    /// Page number (1-based)
+    /// Page number (1-based, ignored for batch processing)
     #[arg(default_value = "1")]
     page: i32,
 
@@ -134,9 +134,38 @@ mod tests {
 fn main() -> Result<()> {
     let cli = Cli::parse();
 
+    if cli.input.is_dir() {
+        if !cli.output.exists() {
+            fs::create_dir_all(&cli.output).context("Failed to create output directory")?;
+        } else if !cli.output.is_dir() {
+            bail!("Output path must be a directory when input is a directory");
+        }
+
+        for entry in fs::read_dir(&cli.input)? {
+            let entry = entry?;
+            let path = entry.path();
+            if path.is_file() && path.extension().and_then(|s| s.to_str()) == Some("pdf") {
+                let mut output_path = cli.output.clone();
+                output_path.push(path.file_stem().unwrap());
+                output_path.set_extension("svg");
+                
+                println!("Converting {:?} -> {:?}", path, output_path);
+                if let Err(e) = convert(&path, &output_path, &cli) {
+                    eprintln!("Error converting {:?}: {:?}", path, e);
+                }
+            }
+        }
+    } else {
+        convert(&cli.input, &cli.output, &cli)?;
+    }
+
+    Ok(())
+}
+
+fn convert(input_path: &std::path::Path, output_path: &std::path::Path, cli: &Cli) -> Result<()> {
     // 1. Convert PDF to Raw SVG using Poppler/Cairo
-    let abs_input = fs::canonicalize(&cli.input)
-        .context(format!("Failed to find input file: {:?}", cli.input))?;
+    let abs_input = fs::canonicalize(input_path)
+        .context(format!("Failed to find input file: {:?}", input_path))?;
     let input_uri = format!("file://{}", abs_input.to_string_lossy());
 
     let document = PdfDocument::from_file(&input_uri, None)
@@ -180,8 +209,6 @@ fn main() -> Result<()> {
             // 3. Remove text if requested
             if cli.remove_text {
                 let remover = RemoveText(true);
-                // Element::new(node) will handle Document node type too (wrapping it)
-                // Visitor expects Element.
                 if let Some(element) = Element::new(node) {
                      remover.start_with_info(&element, &info, None).map_err(|e| anyhow::anyhow!(e))?;
                 }
@@ -208,7 +235,7 @@ fn main() -> Result<()> {
     let svg_string = parse_result.context("Failed to parse SVG")??;
 
     // 6. Write output
-    fs::write(&cli.output, svg_string).context("Failed to write output SVG")?;
+    fs::write(output_path, svg_string).context("Failed to write output SVG")?;
 
     Ok(())
 }
