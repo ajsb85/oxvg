@@ -46,7 +46,13 @@ impl Points {
     #[allow(clippy::too_many_lines)]
     /// Creates the list of points from a positioned path.
     pub fn from_positioned(path: &positioned::Path) -> Self {
-        let mut points = Self::default();
+        let mut points = Self {
+            list: vec![],
+            min_x: f64::INFINITY,
+            min_y: f64::INFINITY,
+            max_x: f64::NEG_INFINITY,
+            max_y: f64::NEG_INFINITY,
+        };
         let mut prev_ctrl_point = [0.0; 2];
 
         let mut add_point = |path: &mut Point, point: [f64; 2]| {
@@ -383,8 +389,8 @@ fn from_positioned() {
                         max_y: 0,
                     }
                 ],
-                min_x: 0.0,
-                min_y: 0.0,
+                min_x: 10.0,
+                min_y: 10.0,
                 max_x: 20.0,
                 max_y: 20.0,
             }
@@ -405,8 +411,8 @@ fn from_positioned() {
                     max_x: 1,
                     max_y: 1,
                 },],
-                min_x: 0.0,
-                min_y: 0.0,
+                min_x: 10.0,
+                min_y: 10.0,
                 max_x: 20.0,
                 max_y: 20.0,
             }
@@ -427,8 +433,8 @@ fn from_positioned() {
                     max_x: 1,
                     max_y: 0,
                 },],
-                min_x: 0.0,
-                min_y: 0.0,
+                min_x: 10.0,
+                min_y: 10.0,
                 max_x: 20.0,
                 max_y: 10.0,
             }
@@ -449,8 +455,8 @@ fn from_positioned() {
                     max_x: 0,
                     max_y: 1,
                 },],
-                min_x: 0.0,
-                min_y: 0.0,
+                min_x: 10.0,
+                min_y: 10.0,
                 max_x: 10.0,
                 max_y: 20.0,
             }
@@ -477,7 +483,7 @@ fn from_positioned() {
                     max_x: 4,
                     max_y: 0,
                 },],
-                min_x: 0.0,
+                min_x: 10.0,
                 min_y: -70.0,
                 max_x: 50.0,
                 max_y: 10.0,
@@ -504,8 +510,8 @@ fn from_positioned() {
                     max_x: 3,
                     max_y: 2,
                 },],
-                min_x: 0.0,
-                min_y: 0.0,
+                min_x: 10.0,
+                min_y: 10.0,
                 max_x: 50.0,
                 max_y: 90.0,
             }
@@ -532,7 +538,7 @@ fn from_positioned() {
                     max_x: 4,
                     max_y: 0,
                 },],
-                min_x: 0.0,
+                min_x: 10.0,
                 min_y: -70.0,
                 max_x: 50.0,
                 max_y: 10.0,
@@ -565,7 +571,7 @@ fn from_positioned() {
                     max_x: 8,
                     max_y: 0,
                 },],
-                min_x: 0.0,
+                min_x: 10.0,
                 min_y: -70.0,
                 max_x: 90.0,
                 max_y: 10.0,
@@ -591,8 +597,8 @@ fn from_positioned() {
                     max_x: 2,
                     max_y: 2,
                 },],
-                min_x: 0.0,
-                min_y: 0.0,
+                min_x: 10.0,
+                min_y: 10.0,
                 max_x: 50.0,
                 max_y: 60.0,
             }
@@ -629,8 +635,8 @@ fn from_positioned() {
                     max_x: 12,
                     max_y: 3,
                 },],
-                min_x: 0.0,
-                min_y: 0.0,
+                min_x: 10.0,
+                min_y: 10.0,
                 max_x: 200.0,
                 max_y: 85.0,
             }
@@ -661,8 +667,8 @@ fn from_positioned() {
                     max_x: 8,
                     max_y: 6,
                 },],
-                min_x: 0.0,
-                min_y: 0.0,
+                min_x: 6.680_818_445_260_106_5,
+                min_y: 10.0,
                 max_x: 24.0,
                 max_y: 21.450_566_227_695_43,
             }
@@ -716,7 +722,7 @@ fn from_positioned() {
                     max_x: 31,
                     max_y: 14,
                 }],
-                min_x: 0.0,
+                min_x: 10.0,
                 min_y: -50.0,
                 max_x: 314.0,
                 max_y: 105.0,

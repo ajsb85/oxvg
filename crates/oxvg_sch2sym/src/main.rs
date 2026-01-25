@@ -66,9 +66,15 @@ impl<'input, 'arena> Visitor<'input, 'arena> for TranslateVisitor {
     type Error = ();
     fn element(&self, element: &Element<'input, 'arena>, _context: &mut oxvg_ast::visitor::Context<'input, 'arena, '_>) -> Result<(), Self::Error> {
         if *element.qual_name().unaliased() == ElementId::Path {
-            if let Some(d) = get_attribute!(element, D) {
+            let path_to_set = if let Some(d) = get_attribute!(element, D) {
                  let mut path = d.0.clone();
                  translate_path(&mut path, self.dx, self.dy);
+                 Some(path)
+            } else {
+                None
+            };
+
+            if let Some(path) = path_to_set {
                  use oxvg_collections::attribute::path::Path as CollPath;
                  set_attribute!(element, D(CollPath(path, None)));
             }
@@ -78,14 +84,17 @@ impl<'input, 'arena> Visitor<'input, 'arena> for TranslateVisitor {
 }
 
 fn translate_path(path: &mut oxvg_path::Path, dx: f64, dy: f64) {
+    let mut is_first = true;
     for command in &mut path.0 {
-        translate_command(command, dx, dy);
+        translate_command(command, dx, dy, is_first);
+        is_first = false;
     }
 }
 
-fn translate_command(command: &mut Data, dx: f64, dy: f64) {
+fn translate_command(command: &mut Data, dx: f64, dy: f64, is_first: bool) {
     match command {
         Data::MoveTo(args) => { args[0] += dx; args[1] += dy; }
+        Data::MoveBy(args) if is_first => { args[0] += dx; args[1] += dy; }
         Data::LineTo(args) => { args[0] += dx; args[1] += dy; }
         Data::HorizontalLineTo(args) => { args[0] += dx; }
         Data::VerticalLineTo(args) => { args[0] += dy; }
@@ -109,7 +118,7 @@ fn translate_command(command: &mut Data, dx: f64, dy: f64) {
             args[5] += dx; args[6] += dy;
         }
         Data::Implicit(inner) => {
-            translate_command(inner, dx, dy);
+            translate_command(inner, dx, dy, is_first);
         }
         _ => {}
     }
