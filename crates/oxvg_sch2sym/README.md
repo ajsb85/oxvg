@@ -11,18 +11,18 @@ This tool converts schematic-like SVGs (e.g. converted from PDFs) into clean, op
 ## Usage
 
 ```bash
-cargo run -p oxvg_sch2sym -- input.svg output.svg
+cargo run -p oxvg_sch2sym -- symbol.svg output.svg
 ```
 
 ## Example
 
 An example input and output are provided in the `data/` directory.
 
-*   `data/input.svg`: A raw SVG converted from a PDF (with transforms and potentially extra whitespace).
-*   `data/symbol.svg`: The processed result, cropped and flattened.
+*   `data/symbol.svg`: A raw SVG converted from a PDF (with transforms and potentially extra whitespace).
+*   `data/output.svg`: The processed result, cropped and flattened.
 
 To run the example:
 
 ```bash
-cargo run -p oxvg_sch2sym -- crates/oxvg_sch2sym/data/input.svg crates/oxvg_sch2sym/data/symbol.svg
+cargo run -p oxvg_sch2sym -- crates/oxvg_sch2sym/data/symbol.svg crates/oxvg_sch2sym/data/output.svg
 ```
