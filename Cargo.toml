@@ -21,7 +21,7 @@ must_use_candidate = "allow"
 [workspace.package]
 authors = ["Noah <noahwbaldwin@gmail.com>"]
 license = "MIT"
-repository = "https://github.com/noahbald/oxvg"
+repository = "https://github.com/ajsb85/oxvg"
 readme = "readme.md"
 
 [workspace.dependencies]

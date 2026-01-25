@@ -6,3 +6,4 @@ dist
 **/benches/criterion
 *.zip
 *.pdf
+/resources
