@@ -22,12 +22,13 @@ A specialized tool added in this fork for converting PDF documents into optimize
 **Key Features:**
 *   **Batch Processing:** Automatically converts all `.pdf` files in a directory when a directory path is provided as input.
 *   **Zero Transforms:** Can flatten the SVG structure, baking all transformations into path data. This is crucial for compatibility with plotters, laser cutters, and CAD software that struggle with SVG groups and transforms.
+*   **Structure Preservation:** Path merging is disabled by default to preserve the original structure and separation of elements, which is useful for post-processing or grouping extraction. Use `--merge-paths` to enable aggressive merging for smaller file sizes.
 *   **Robust Text Removal:** Capable of stripping text even when the PDF renderer (Poppler/Cairo) has converted fonts into vector glyphs (`<use>` references), resulting in significantly smaller file sizes for schematics and diagrams.
 *   **Optimization:** Uses the `oxvg_optimiser` to minify the output.
 
 **Usage:**
 ```bash
-# Convert a single file, remove text, and flatten transforms
+# Convert a single file, remove text, flatten transforms, and preserve paths
 cargo run -p oxvg_pdf2svg -- input.pdf output.svg --remove-text --no-reuse-paths
 
 # Batch convert an entire directory

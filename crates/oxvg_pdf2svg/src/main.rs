@@ -37,6 +37,10 @@ struct Cli {
     /// Disable the reuse paths optimization job
     #[arg(long)]
     no_reuse_paths: bool,
+
+    /// Enable merging of multiple paths into one (disabled by default to preserve structure)
+    #[arg(long)]
+    merge_paths: bool,
 }
 
 struct RemoveText(bool);
@@ -218,6 +222,9 @@ fn convert(input_path: &std::path::Path, output_path: &std::path::Path, cli: &Cl
             let mut jobs = Jobs::default();
             if cli.no_reuse_paths {
                 jobs.reuse_paths = Some(ReusePaths(false));
+            }
+            if !cli.merge_paths {
+                jobs.merge_paths = None;
             }
             jobs.run(node, &info).map_err(|e| anyhow::anyhow!(e.to_string()))?;
 
