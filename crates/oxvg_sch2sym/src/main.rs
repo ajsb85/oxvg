@@ -14,7 +14,7 @@ use oxvg_collections::{
     element::ElementId,
 };
 use oxvg_optimiser::{Jobs, ApplyTransforms};
-use oxvg_path::points::Points;
+use oxvg_path::{points::Points, command::Data};
 use std::cell::Cell;
 use std::fs;
 use std::path::PathBuf;
@@ -42,8 +42,6 @@ impl<'input, 'arena> Visitor<'input, 'arena> for BBoxVisitor {
         
         if *qual_name == ElementId::Path {
             if let Some(d) = get_attribute!(element, D) {
-                 // d is Ref<'_, oxvg_collections::attribute::path::Path<'input>>
-                 // We access the inner oxvg_path::Path
                  let path = d.0.clone();
                  let points = Points::from_path(path);
                  if !points.list.is_empty() {
@@ -56,6 +54,64 @@ impl<'input, 'arena> Visitor<'input, 'arena> for BBoxVisitor {
             }
         }
         Ok(())
+    }
+}
+
+struct TranslateVisitor {
+    dx: f64,
+    dy: f64,
+}
+
+impl<'input, 'arena> Visitor<'input, 'arena> for TranslateVisitor {
+    type Error = ();
+    fn element(&self, element: &Element<'input, 'arena>, _context: &mut oxvg_ast::visitor::Context<'input, 'arena, '_>) -> Result<(), Self::Error> {
+        if *element.qual_name().unaliased() == ElementId::Path {
+            if let Some(d) = get_attribute!(element, D) {
+                 let mut path = d.0.clone();
+                 translate_path(&mut path, self.dx, self.dy);
+                 use oxvg_collections::attribute::path::Path as CollPath;
+                 set_attribute!(element, D(CollPath(path, None)));
+            }
+        }
+        Ok(())
+    }
+}
+
+fn translate_path(path: &mut oxvg_path::Path, dx: f64, dy: f64) {
+    for command in &mut path.0 {
+        translate_command(command, dx, dy);
+    }
+}
+
+fn translate_command(command: &mut Data, dx: f64, dy: f64) {
+    match command {
+        Data::MoveTo(args) => { args[0] += dx; args[1] += dy; }
+        Data::LineTo(args) => { args[0] += dx; args[1] += dy; }
+        Data::HorizontalLineTo(args) => { args[0] += dx; }
+        Data::VerticalLineTo(args) => { args[0] += dy; }
+        Data::CubicBezierTo(args) => {
+            args[0] += dx; args[1] += dy;
+            args[2] += dx; args[3] += dy;
+            args[4] += dx; args[5] += dy;
+        }
+        Data::SmoothBezierTo(args) => {
+            args[0] += dx; args[1] += dy;
+            args[2] += dx; args[3] += dy;
+        }
+        Data::QuadraticBezierTo(args) => {
+            args[0] += dx; args[1] += dy;
+            args[2] += dx; args[3] += dy;
+        }
+        Data::SmoothQuadraticBezierTo(args) => {
+            args[0] += dx; args[1] += dy;
+        }
+        Data::ArcTo(args) => {
+            args[5] += dx; args[6] += dy;
+        }
+        Data::Implicit(inner) => {
+            translate_command(inner, dx, dy);
+        }
+        _ => {}
     }
 }
 
@@ -109,10 +165,15 @@ fn main() -> Result<()> {
                  
                  let width = max_x - min_x;
                  let height = max_y - min_y;
+
+                 if min_x != 0.0 || min_y != 0.0 {
+                     let translator = TranslateVisitor { dx: -min_x, dy: -min_y };
+                     translator.start_with_info(&svg, &info, None).ok();
+                 }
                  
                  let view_box = ViewBox {
-                     min_x: min_x as f32, 
-                     min_y: min_y as f32,
+                     min_x: 0.0, 
+                     min_y: 0.0,
                      width: width as f32,
                      height: height as f32,
                  };
