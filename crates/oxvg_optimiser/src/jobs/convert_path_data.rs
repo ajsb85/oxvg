@@ -103,7 +103,7 @@ impl Default for ConvertPathData {
             force_absolute_path: bool::default(),
             negative_extra_space: flag_default_true(),
             make_arcs: MakeArcs::default(),
-            float_precision: ConvertPrecision::default(),
+            float_precision: ConvertPrecision(oxvg_path::convert::Precision::Enabled(2)),
             utilize_absolute: flag_default_true(),
         }
     }

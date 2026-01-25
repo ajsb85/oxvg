@@ -232,7 +232,6 @@ jobs! {
     remove_style_element: RemoveStyleElement,
     remove_title: RemoveTitle,
     remove_view_box: RemoveViewBox,
-    reuse_paths: ReusePaths,
     remove_x_m_l_n_s: RemoveXMLNS,
 
     // Default plugins
@@ -261,6 +260,7 @@ jobs! {
     move_elems_attrs_to_group: MoveElemsAttrsToGroup (is_default: true),
     move_group_attrs_to_elems: MoveGroupAttrsToElems (is_default: true),
     collapse_groups: CollapseGroups (is_default: true),
+    reuse_paths: ReusePaths (is_default: true),
     // NOTE: `apply_transforms` should be before `convert_path_data` in case the order is ever changed
     apply_transforms: ApplyTransforms (is_default: true),
     convert_path_data: ConvertPathData (is_default: true),
@@ -275,7 +275,7 @@ jobs! {
 
     // Final non-default plugins
     prefix_ids: PrefixIds, // Should run after `cleanup_ids`
-    remove_xlink: RemoveXlink, // Should remove xlinks added by other jobs
+    remove_xlink: RemoveXlink (is_default: true), // Should remove xlinks added by other jobs
 }
 
 impl Jobs {

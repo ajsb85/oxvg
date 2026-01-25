@@ -76,7 +76,7 @@ impl<'input, 'arena> Visitor<'input, 'arena> for CleanupNumericValues {
 }
 
 const fn default_float_precision() -> u8 {
-    3
+    2
 }
 const fn default_default_px() -> bool {
     true

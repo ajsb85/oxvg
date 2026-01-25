@@ -36,7 +36,7 @@ use crate::error::JobsError;
 #[cfg_attr(feature = "wasm", derive(Tsify))]
 #[cfg_attr(feature = "napi", napi(object))]
 #[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
-#[derive(Default, Clone, Debug)]
+#[derive(Clone, Debug)]
 #[cfg_attr(feature = "serde", serde(transparent))]
 /// For duplicate `<path>` elements, replaces it with a `<use>` that references a single
 /// `<path>` definition.
@@ -49,6 +49,12 @@ use crate::error::JobsError;
 ///
 /// If a path has an invalid id.
 pub struct ReusePaths(pub bool);
+
+impl Default for ReusePaths {
+    fn default() -> Self {
+        Self(true)
+    }
+}
 
 impl<'input, 'arena> Visitor<'input, 'arena> for ReusePaths {
     type Error = JobsError<'input>;

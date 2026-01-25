@@ -1,0 +1,18 @@
+[package]
+name = "pdf2svg_oxvg"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+anyhow = "1.0"
+clap = { version = "4.5", features = ["derive"] }
+cairo-rs = { version = "0.21.5", features = ["svg", "v1_16"] }
+glib = "0.21.5"
+poppler-rs = "0.25.0"
+oxvg_ast = { path = "../oxvg_ast", features = ["parse", "roxmltree"] }
+oxvg_collections = { path = "../oxvg_collections" }
+oxvg_optimiser = { path = "../oxvg_optimiser" }
+oxvg_parse = { path = "../oxvg_parse" }
+oxvg_serialize = { path = "../oxvg_serialize" }
+roxmltree = "0.20" 
+uuid = { version = "1.10.0", features = ["v4"] }
