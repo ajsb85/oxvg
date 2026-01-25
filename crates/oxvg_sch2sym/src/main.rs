@@ -91,31 +91,35 @@ fn translate_path(path: &mut oxvg_path::Path, dx: f64, dy: f64) {
     }
 }
 
+fn round_2(n: f64) -> f64 {
+    (n * 100.0).round() / 100.0
+}
+
 fn translate_command(command: &mut Data, dx: f64, dy: f64, is_first: bool) {
     match command {
-        Data::MoveTo(args) => { args[0] += dx; args[1] += dy; }
-        Data::MoveBy(args) if is_first => { args[0] += dx; args[1] += dy; }
-        Data::LineTo(args) => { args[0] += dx; args[1] += dy; }
-        Data::HorizontalLineTo(args) => { args[0] += dx; }
-        Data::VerticalLineTo(args) => { args[0] += dy; }
+        Data::MoveTo(args) => { args[0] = round_2(args[0] + dx); args[1] = round_2(args[1] + dy); }
+        Data::MoveBy(args) if is_first => { args[0] = round_2(args[0] + dx); args[1] = round_2(args[1] + dy); }
+        Data::LineTo(args) => { args[0] = round_2(args[0] + dx); args[1] = round_2(args[1] + dy); }
+        Data::HorizontalLineTo(args) => { args[0] = round_2(args[0] + dx); }
+        Data::VerticalLineTo(args) => { args[0] = round_2(args[0] + dy); }
         Data::CubicBezierTo(args) => {
-            args[0] += dx; args[1] += dy;
-            args[2] += dx; args[3] += dy;
-            args[4] += dx; args[5] += dy;
+            args[0] = round_2(args[0] + dx); args[1] = round_2(args[1] + dy);
+            args[2] = round_2(args[2] + dx); args[3] = round_2(args[3] + dy);
+            args[4] = round_2(args[4] + dx); args[5] = round_2(args[5] + dy);
         }
         Data::SmoothBezierTo(args) => {
-            args[0] += dx; args[1] += dy;
-            args[2] += dx; args[3] += dy;
+            args[0] = round_2(args[0] + dx); args[1] = round_2(args[1] + dy);
+            args[2] = round_2(args[2] + dx); args[3] = round_2(args[3] + dy);
         }
         Data::QuadraticBezierTo(args) => {
-            args[0] += dx; args[1] += dy;
-            args[2] += dx; args[3] += dy;
+            args[0] = round_2(args[0] + dx); args[1] = round_2(args[1] + dy);
+            args[2] = round_2(args[2] + dx); args[3] = round_2(args[3] + dy);
         }
         Data::SmoothQuadraticBezierTo(args) => {
-            args[0] += dx; args[1] += dy;
+            args[0] = round_2(args[0] + dx); args[1] = round_2(args[1] + dy);
         }
         Data::ArcTo(args) => {
-            args[5] += dx; args[6] += dy;
+            args[5] = round_2(args[5] + dx); args[6] = round_2(args[6] + dy);
         }
         Data::Implicit(inner) => {
             translate_command(inner, dx, dy, is_first);
@@ -172,8 +176,8 @@ fn main() -> Result<()> {
                  let max_x = bbox_visitor.max_x.get();
                  let max_y = bbox_visitor.max_y.get();
                  
-                 let width = max_x - min_x;
-                 let height = max_y - min_y;
+                 let width = round_2(max_x - min_x);
+                 let height = round_2(max_y - min_y);
 
                  if min_x != 0.0 || min_y != 0.0 {
                      let translator = TranslateVisitor { dx: -min_x, dy: -min_y };
