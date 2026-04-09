@@ -13,6 +13,6 @@
     "@folkol/criterion": "^0.0.27"
   },
   "dependencies": {
-    "svgo": "^3.3.2"
+    "svgo": "^3.3.3"
   }
 }
